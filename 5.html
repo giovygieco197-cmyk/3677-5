@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>手速测试 · 商务极简版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;}
+body{
+width:100vw;height:100vh;overflow:hidden;
+background:#F7F8FA;color:#333;
+}
+body.dark{
+background:#121212;color:#fff;
+}
+
+/* 顶部栏 */
+.header{
+padding:16px;background:#fff;
+border-bottom:1px solid #E5E7EB;
+display:flex;justify-content:space-between;align-items:center;
+}
+body.dark .header{background:#1E1E1E;border-color:#333;}
+.title{font-size:18px;font-weight:600;color:#007AFF;}
+.round{font-size:15px;color:#666;}
+body.dark .round{color:#ccc;}
+
+/* 主题切换 */
+.themeBtn{
+width:40px;height:40px;border-radius:50%;
+border:none;background:#F0F2F5;font-size:16px;
+}
+body.dark .themeBtn{background:#333;color:#fff;}
+
+/* 控制面板 */
+.controls{
+display:flex;gap:10px;padding:12px;
+}
+.card{
+flex:1;background:#fff;border-radius:12px;
+padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.05);
+}
+body.dark .card{background:#1E1E1E;}
+.card span{font-size:13px;color:#666;margin-bottom:6px;display:block;}
+body.dark .card span{color:#aaa;}
+select, input[type="range"]{
+width:100%;padding:6px;border-radius:8px;
+border:none;background:#F0F2F5;
+}
+body.dark select, body.dark input[type="range"]{
+background:#333;color:#fff;
+}
+
+/* 排行榜 */
+.rank{
+padding:12px;
+}
+.rankTitle{
+font-size:15px;font-weight:600;color:#007AFF;margin-bottom:6px;
+}
+.rankList{
+font-size:13px;color:#555;line-height:1.6;
+}
+body.dark .rankList{color:#ddd;}
+
+/* 游戏区域 */
+.gameArea{
+flex:1;position:relative;
+display:flex;align-items:center;justify-content:center;
+padding:20px;
+}
+
+/* 红点 */
+.dot{
+width:50px;height:50px;border-radius:50%;
+background:#FF3B30;position:absolute;display:none;
+transform:translate(-50%, -50%);
+box-shadow:0 0 15px rgba(255,59,48,0.4);
+}
+
+/* 提示 */
+.tip{font-size:16px;color:#666;text-align:center;}
+body.dark .tip{color:#aaa;}
+
+/* 开始按钮 */
+.startBtn{
+padding:16px 40px;border-radius:12px;
+background:#007AFF;color:#fff;font-size:17px;font-weight:500;
+border:none;position:absolute;top:50%;left:50%;
+transform:translate(-50%,-50%);
+}
+.startBtn.hide{display:none;}
+
+/* 结果 */
+.result{
+position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+width:calc(100% - 24px);background:#fff;border-radius:12px;
+padding:14px;text-align:center;line-height:1.6;
+box-shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+body.dark .result{background:#1E1E1E;}
+
+/* 引导弹窗 */
+.guide{
+position:fixed;inset:0;background:rgba(0,0,0,0.5);
+display:flex;align-items:center;justify-content:center;padding:20px;
+z-index:999;
+}
+.guideBox{
+background:#fff;border-radius:16px;padding:24px;max-width:320px;
+text-align:center;line-height:1.8;
+}
+body.dark .guideBox{background:#1E1E1E;}
+.guideBox h3{
+color:#007AFF;margin-bottom:10px;
+}
+.guideBox button{
+margin-top:16px;padding:10px 24px;
+background:#007AFF;color:#fff;border:none;border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<!-- 新手引导（纯中文） -->
+<div class="guide" id="guide">
+<div class="guideBox">
+<h3>手速测试使用说明</h3>
+<p>1. 可设置难度、红点大小</p>
+<p>2. 点击开始后，红点出现立即点击</p>
+<p>3. 自动测试5轮，计算平均时间</p>
+<p>4. 最佳成绩自动保存到排行榜</p>
+<p>5. 支持深色/浅色模式切换</p>
+<button onclick="closeGuide()">开始测试</button>
+</div>
+</div>
+
+<!-- 顶部 -->
+<div class="header">
+<div class="title">⚡ 手速反应测试</div>
+<div class="round">当前轮次：<span id="cur">1</span>/5</div>
+<button class="themeBtn" id="themeBtn">🌙</button>
+</div>
+
+<!-- 控制面板（纯中文） -->
+<div class="controls">
+<div class="card">
+<span>难度选择</span>
+<select id="level">
+<option value="easy">简单</option>
+<option value="normal" selected>普通</option>
+<option value="hard">困难</option>
+</select>
+</div>
+<div class="card">
+<span>红点大小</span>
+<input type="range" id="size" min="30" max="80" value="50">
+</div>
+</div>
+
+<!-- 排行榜（纯中文） -->
+<div class="rank">
+<div class="rankTitle">🏆 最佳成绩排行</div>
+<div class="rankList" id="rankTxt">暂无记录</div>
+</div>
+
+<!-- 游戏区 -->
+<div class="gameArea">
+<div class="tip" id="tip">点击下方按钮开始测试</div>
+<div class="dot" id="dot"></div>
+</div>
+
+<!-- 结果（纯中文） -->
+<div class="result" id="result">准备就绪</div>
+
+<!-- 开始按钮 -->
+<button class="startBtn" id="startBtn">开始测试</button>
+
+<script>
+// 音效
+const audioShow = new Audio("data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgt7+/BO5+f4xRZXlKemVnlVmhVFA");
+const audioClick = new Audio("data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU9vT19A");
+const audioFinish = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YgQAAACBhoWF");
+
+const dot = document.getElementById('dot');
+const startBtn = document.getElementById('startBtn');
+const cur = document.getElementById('cur');
+const result = document.getElementById('result');
+const tip = document.getElementById('tip');
+const rankTxt = document.getElementById('rankTxt');
+const guide = document.getElementById('guide');
+const level = document.getElementById('level');
+const size = document.getElementById('size');
+const themeBtn = document.getElementById('themeBtn');
+const body = document.body;
+
+let times = [];
+let round = 1;
+let startMs = 0;
+let rank = JSON.parse(localStorage.getItem('speedRank6')) || [];
+
+// 主题切换
+themeBtn.onclick = () => {
+body.classList.toggle('dark');
+themeBtn.textContent = body.classList.contains('dark') ? '☀️' : '🌙';
+};
+
+// 关闭引导
+function closeGuide(){
+guide.style.display = 'none';
+}
+
+// 红点大小
+size.addEventListener('input',()=>{
+dot.style.width = size.value + 'px';
+dot.style.height = size.value + 'px';
+});
+
+// 排行榜
+function renderRank(){
+if(rank.length === 0){
+rankTxt.textContent = '暂无记录';
+return;
+}
+let str = '';
+rank.slice(0,5).forEach((item,i)=>{
+str += `第${i+1}名：${item} 毫秒 `;
+});
+rankTxt.textContent = str;
+}
+renderRank();
+
+// 延迟
+function getDelay(){
+let v = level.value;
+if(v === 'easy') return Math.random() * 2000 + 1000;
+if(v === 'normal') return Math.random() * 1400 + 600;
+if(v === 'hard') return Math.random() * 800 + 300;
+}
+
+// 开始
+startBtn.onclick = () => {
+startBtn.classList.add('hide');
+tip.style.display = 'none';
+times = [];
+round = 1;
+next();
+};
+
+// 下一轮
+function next(){
+if(round > 5){ finish(); return; }
+cur.textContent = round;
+result.textContent = '等待红点出现...';
+setTimeout(showDot, getDelay());
+}
+
+// 显示红点
+function showDot(){
+let w = window.innerWidth;
+let h = window.innerHeight;
+let s = parseInt(size.value);
+let x = Math.random() * (w - s*2) + s;
+let y = Math.random() * (h - s*3) + s*1.5;
+dot.style.left = x + 'px';
+dot.style.top = y + 'px';
+dot.style.display = 'block';
+audioShow.currentTime=0; audioShow.play().catch(e=>{});
+startMs = performance.now();
+}
+
+// 点击红点
+dot.onclick = () => {
+dot.style.display = 'none';
+audioClick.currentTime=0; audioClick.play().catch(e=>{});
+let t = Math.round(performance.now() - startMs);
+times.push(t);
+result.textContent = `第${round}次：${t} 毫秒`;
+round++;
+setTimeout(next, 700);
+};
+
+// 结束
+function finish(){
+audioFinish.currentTime=0; audioFinish.play().catch(e=>{});
+let sum = times.reduce((a,b)=>a+b,0);
+let avg = Math.round(sum/5);
+result.innerHTML = `🎯 测试完成<br>5次成绩：${times.join('ms ')}ms<br>平均反应速度：${avg} 毫秒`;
+
+rank.push(avg);
+rank.sort((a,b)=>a-b);
+rank = rank.slice(0,10);
+localStorage.setItem('speedRank6', JSON.stringify(rank));
+renderRank();
+
+setTimeout(()=>{
+if(confirm('测试完成！是否再来一局？')){
+startBtn.classList.remove('hide');
+tip.style.display = 'block';
+tip.textContent = '点击开始新一局';
+}
+},1200);
+}
+</script>
+</body>
+</html>
